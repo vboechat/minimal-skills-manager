@@ -18,6 +18,8 @@ If you use more than one agent, no single place shows which skills you have, whi
 
 One `npx` command starts a local server and opens a web page that lists every skill, grouped by agent.
 
+Complete skill managers already exist (see [Similar projects](#similar-projects)). They are desktop apps and terminal UIs that sync, install, audit and publish skills, which is more than most people need to check what they have once in a while. This project is the simpler option: open, look, close.
+
 - **Nothing to install.** `npx` runs it, and `Ctrl+C` stops it.
 - **Local only.** The server listens on `127.0.0.1` and never sends your skills anywhere.
 - **Read-only in the MVP.** The first version only reads from disk.
