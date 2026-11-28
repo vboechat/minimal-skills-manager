@@ -1,4 +1,4 @@
-name: Publish to npm
+name: Stage npm release
 
 on:
   workflow_dispatch:
@@ -51,9 +51,11 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: npm version "$VERSION" --no-git-tag-version --allow-same-version
 
-      # Trusted publishing (OIDC) needs npm 11.5.1 or later; Node 22 ships npm 10.
+      # Trusted publishing (OIDC) and `npm stage` need npm 11; Node 22 ships npm 10.
       - name: Upgrade npm for trusted publishing
         run: npm install --global npm@11
 
-      - name: Publish to npm
-        run: npm publish --access public
+      # The version stays staged until a maintainer approves it on npmjs.com
+      # or with `npm stage approve <stage-id>`, which asks for 2FA.
+      - name: Stage the release on npm
+        run: npm stage publish --access public
