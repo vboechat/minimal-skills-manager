@@ -20,11 +20,13 @@ The MVP follows the minimal-by-design rules in [`context.md`](../docs/context.md
 ## Flow
 
 1. The user runs `npx minimal-skills-manager`.
-2. The CLI starts the server on port `4125` and opens the browser. The port is arbitrary and kept away from common dev defaults (`3000`, `4173`, `5173`, `8080`). If it is busy, the CLI tries the next ports until one is free. `--port <number>` overrides the default.
+2. The CLI starts the server on port `4125` and opens the browser. The port is arbitrary and kept away from common dev defaults (`3000`, `4173`, `5173`, `8080`). If it is busy, the CLI tries the next ports until one is free. `--port <number>` overrides the default. `--no-open` is optional and skips opening the browser.
 3. The web app requests the skill list from the server and shows it grouped by agent.
 4. `Ctrl+C` stops the server.
 
 ## Stack
+
+All source code lives in `src/` at the repository root: `src/server/` for the CLI and server, `src/web/` for the web app.
 
 The goal is as few runtime dependencies as possible, so `npx` downloads little and starts fast.
 
@@ -42,7 +44,7 @@ The goal is as few runtime dependencies as possible, so `npx` downloads little a
 - TypeScript and Tailwind CSS, no framework. The source is split into modules by responsibility, for example:
 
   ```
-  web/
+  src/web/
     index.html            # shell: layout, sidebar slot, content slot
     main.ts               # entry: starts the router
     router.ts             # hash routing
@@ -61,6 +63,7 @@ The goal is as few runtime dependencies as possible, so `npx` downloads little a
 - `esbuild` bundles the modules into one JS file, and the Tailwind CLI generates the CSS. Both run at build time and are dev dependencies.
 - The CSS is shipped prebuilt in the package. The Tailwind CDN is not an option: it needs network access at runtime and is not meant for production.
 - Markdown rendering: `marked`, bundled into the JS file at build time, so it is not a runtime dependency.
+- The rendered HTML is sanitized with `DOMPurify`, also bundled at build time. `marked` does not sanitize, and a skill installed from a third party can carry HTML or scripts that would run next to the local API.
 - Routing between the list and detail pages uses the URL hash (`#/skills/<id>`), so the server serves only `index.html` and its assets.
 
 ## Skill sources
@@ -71,9 +74,11 @@ Each agent is a `SkillSource` with a name and a list of folders. Supporting a ne
 |---|---|
 | Shared | `~/.agents/skills/` |
 | Claude Code | `~/.claude/skills/` |
-| Claude Code (plugins) | Skills inside `~/.claude/plugins/` (exact path to be confirmed) |
+| Claude Code (plugins) | `<installPath>/skills/` of each plugin listed in `~/.claude/plugins/installed_plugins.json` |
 | Cursor | `~/.cursor/skills/` |
 | Codex | `~/.codex/skills/` |
+
+Plugins are read through `installed_plugins.json` because `~/.claude/plugins/cache/` keeps old versions and `marketplaces/` holds plugins that are not installed. The file is internal to Claude Code, so if it is missing or its format is unknown, plugins are skipped without an error. Disabled plugins, claude.ai synced plugins and custom skill folders set in `plugin.json` are left for after the MVP.
 
 Missing folders are skipped without an error. Folders starting with `.` (such as `.trash` or `.system`) are skipped unless decided otherwise.
 
@@ -96,10 +101,5 @@ Missing folders are skipped without an error. Folders starting with `.` (such as
 
 ## Web
 
-- List page: skills grouped by agent, with search by name and description. Shared skills show a badge with the agents they appear under.
+- List page: skills grouped by agent, with search by name and description. A shared skill is repeated under each agent it appears in, with a badge listing those agents.
 - Detail page: the `SKILL.md` rendered as markdown, the frontmatter shown separately, and the list of files in the folder.
-
-## Open questions
-
-- Where Claude Code plugins store skills.
-- Whether a shared skill appears once (in a "Shared" group) or repeated under each agent.
