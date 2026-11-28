@@ -23,6 +23,8 @@ Rules every feature is checked against:
 
 | Path | Content |
 |---|---|
+| `src/server/` | CLI and local server |
+| `src/web/` | Web app |
 | `resources/docs/context.md` | This file: initial context and open decisions |
 | `resources/specs/` | Specs and design documents |
 | `resources/specs/plans/` | Implementation plans |
