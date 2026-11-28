@@ -53,7 +53,7 @@ A feature that breaks one of these rules is out of scope, even if it would be us
 
 ![System flow](resources/docs/images/system-flow.png)
 
-1. `npx minimal-skills-manager` runs the CLI. It uses port `4125` (or `--port <number>`), moves to the next port if that one is busy, starts the server and opens the browser.
+1. `npx minimal-skills-manager` runs the CLI. It uses port `4125` (or `--port <number>`), moves to the next port if that one is busy, starts the server and opens the browser (skipped with the optional `--no-open`).
 2. The server scans each agent's global skills folder. A skill is any folder containing a `SKILL.md`. Name and description come from its YAML frontmatter.
 3. Every skill path is resolved with `realpath`, so a skill symlinked into three agents shows up as one skill that belongs to three agents.
 4. The web app reads the list from `GET /api/skills` and a single skill from `GET /api/skills/:id`. The server refuses any path outside the known skill folders.
