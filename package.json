@@ -1,0 +1,41 @@
+{
+  "name": "minimal-skills-manager",
+  "version": "0.0.1",
+  "description": "See every AI agent skill installed on your machine in a local web page.",
+  "license": "MIT",
+  "author": "Victor Ribeiro Boechat",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vboechat/minimal-skills-manager.git"
+  },
+  "type": "module",
+  "bin": {
+    "minimal-skills-manager": "dist/server/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "clean": "node --eval \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && npm run build:server && npm run build:web",
+    "build:server": "tsc --project tsconfig.build.json",
+    "build:web": "npm run build:web:js && npm run build:web:css && npm run build:web:html",
+    "build:web:js": "esbuild --log-level=warning src/web/main.ts --bundle --minify --format=esm --target=es2022 --outfile=dist/web/main.js",
+    "build:web:css": "tailwindcss --input src/web/styles.css --output dist/web/styles.css --minify --silent",
+    "build:web:html": "node --eval \"require('node:fs').cpSync('src/web/index.html', 'dist/web/index.html')\"",
+    "start": "node dist/server/cli.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/tests/*.test.ts\"",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2"
+  }
+}
