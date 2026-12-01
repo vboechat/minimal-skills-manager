@@ -153,6 +153,23 @@ describe("scanSkillSource", () => {
       );
     });
   });
+
+  it("sorts the skills of every folder together by folder name", async () => {
+    await withTemporaryFolder(async (root) => {
+      await root.write("first/zoo/SKILL.md", "# Zoo\n");
+      await root.write("second/ant/SKILL.md", "# Ant\n");
+
+      const skills = await scanSkillSource({
+        name: "Test",
+        folders: [join(root.path, "first"), join(root.path, "second")],
+      });
+
+      assert.deepEqual(
+        skills.map((skill) => skill.name),
+        ["ant", "zoo"],
+      );
+    });
+  });
 });
 
 describe("scanSkillSources", () => {

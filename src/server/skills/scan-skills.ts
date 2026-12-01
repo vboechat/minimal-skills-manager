@@ -1,5 +1,5 @@
 import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { parseSkillFile } from "./parse-skill-file.ts";
 import type { SkillSource } from "./skill-sources.ts";
 
@@ -26,7 +26,7 @@ export async function scanSkillSources(sources: readonly SkillSource[]): Promise
 export async function scanSkillSource(source: SkillSource): Promise<readonly Skill[]> {
   const skillsPerFolder = await Promise.all(source.folders.map(scanFolder));
 
-  return skillsPerFolder.flat();
+  return skillsPerFolder.flat().toSorted((left, right) => compareText(basename(left.path), basename(right.path)));
 }
 
 async function scanFolder(folder: string): Promise<readonly Skill[]> {
@@ -34,11 +34,22 @@ async function scanFolder(folder: string): Promise<readonly Skill[]> {
   const skills = await Promise.all(
     folderNames
       .filter((folderName) => !folderName.startsWith("."))
-      .toSorted()
       .map((folderName) => readSkill(join(folder, folderName), folderName)),
   );
 
   return skills.filter((skill) => skill !== undefined);
+}
+
+function compareText(left: string, right: string): number {
+  if (left < right) {
+    return -1;
+  }
+
+  if (left > right) {
+    return 1;
+  }
+
+  return 0;
 }
 
 async function readFolderNames(folder: string): Promise<readonly string[]> {
