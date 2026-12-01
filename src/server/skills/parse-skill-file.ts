@@ -14,8 +14,8 @@ type Frontmatter = {
 };
 
 const EMPTY_FRONTMATTER: Frontmatter = { name: undefined, description: undefined };
-const OPENING_DELIMITER = /^---\r?\n/;
-const FRONTMATTER = /^---\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/;
+const OPENING_DELIMITER = /^---[ \t]*\r?\n/;
+const FRONTMATTER = /^---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/;
 
 export function parseSkillFile(content: string, folderName: string): SkillFileDetails {
   try {

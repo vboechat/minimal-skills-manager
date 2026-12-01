@@ -21,6 +21,18 @@ describe("parseSkillFile", () => {
     });
   });
 
+  for (const [description, fence] of [
+    ["trailing spaces", "---  "],
+    ["a trailing tab", "---\t"],
+  ] as const) {
+    it(`accepts an opening fence with ${description}`, () => {
+      assert.deepEqual(parseSkillFile(`${fence}\nname: pdf\ndescription: Work with PDFs\n---\n`, "folder-name"), {
+        name: "pdf",
+        description: "Work with PDFs",
+      });
+    });
+  }
+
   it("accepts Windows line endings", () => {
     const content = "---\r\nname: pdf\r\ndescription: Work with PDF files\r\n---\r\n# PDF\r\n";
 
