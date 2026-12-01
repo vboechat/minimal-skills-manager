@@ -60,6 +60,25 @@ describe("listSkillSources", () => {
     });
   });
 
+  it("reads the version 1 format, with one install per plugin", async () => {
+    await withTemporaryFolder(async (home) => {
+      const installPath = join(home.path, "plugin");
+      await home.write(
+        ".claude/plugins/installed_plugins.json",
+        JSON.stringify({
+          version: 1,
+          plugins: {
+            "one@market": { installPath, version: "1.0.0" },
+          },
+        }),
+      );
+
+      const sources = await listSkillSources(home.path);
+
+      assert.deepEqual(pluginFolders(sources), [join(installPath, "skills")]);
+    });
+  });
+
   it("ignores plugin entries without an absolute installPath", async () => {
     await withTemporaryFolder(async (home) => {
       const installPath = join(home.path, "valid");

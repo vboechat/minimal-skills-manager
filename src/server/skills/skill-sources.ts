@@ -42,8 +42,9 @@ function readPluginInstalls(installedPlugins: unknown): readonly PluginInstall[]
     return [];
   }
 
+  // Version 1 maps each plugin to one install; version 2 maps it to a list of installs.
   return Object.values(installedPlugins.plugins)
-    .flatMap((installs) => (isUnknownArray(installs) ? installs : []))
+    .flatMap((installs) => (isUnknownArray(installs) ? installs : [installs]))
     .filter(isPluginInstall);
 }
 
