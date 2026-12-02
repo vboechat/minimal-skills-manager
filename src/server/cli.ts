@@ -1,15 +1,23 @@
 #!/usr/bin/env node
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseCliArguments } from "./cli/arguments.ts";
 import { HOST, listenOnFreePort } from "./http/listen.ts";
 import { openBrowser } from "./cli/open-browser.ts";
 import { createAppServer } from "./http/server.ts";
+import { loadSkills } from "./skills/load-skills.ts";
+import { listSkillSources } from "./skills/skill-sources.ts";
 
 const WEB_DIRECTORY = join(import.meta.dirname, "..", "web");
 
 async function main(): Promise<void> {
   const options = parseCliArguments(process.argv.slice(2));
-  const server = createAppServer(WEB_DIRECTORY);
+  const home = homedir();
+  // The sources are listed on every request too, so a plugin installed while the server runs is picked up.
+  const server = createAppServer({
+    webDirectory: WEB_DIRECTORY,
+    loadSkills: async () => loadSkills(await listSkillSources(home)),
+  });
   const port = await listenOnFreePort(server, options.port);
   const url = `http://${HOST}:${port}`;
 

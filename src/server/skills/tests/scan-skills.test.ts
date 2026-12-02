@@ -137,6 +137,36 @@ describe("scanSkillSource", () => {
     });
   });
 
+  it("does not read a SKILL.md that links outside the skill folder", async () => {
+    await withTemporaryFolder(async (root) => {
+      await root.write("outside/notes.md", "---\nname: private\ndescription: Private notes\n---\n");
+      await root.makeFolder("skills/sneaky");
+      await symlink(join(root.path, "outside", "notes.md"), join(root.path, "skills", "sneaky", "SKILL.md"));
+
+      const skills = await scanSkillSource({ name: "Test", folders: [join(root.path, "skills")] });
+
+      assert.deepEqual(skills, [
+        {
+          name: "sneaky",
+          description: "",
+          path: join(root.path, "skills", "sneaky"),
+          error: "SKILL.md points outside the skill folder",
+        },
+      ]);
+    });
+  });
+
+  it("reads a SKILL.md that links to a file inside the skill folder", async () => {
+    await withTemporaryFolder(async (root) => {
+      await root.write("skills/pdf/docs/skill.md", "---\nname: pdf\n---\n");
+      await symlink(join("docs", "skill.md"), join(root.path, "skills", "pdf", "SKILL.md"));
+
+      const skills = await scanSkillSource({ name: "Test", folders: [join(root.path, "skills")] });
+
+      assert.deepEqual(skills, [{ name: "pdf", description: "", path: join(root.path, "skills", "pdf") }]);
+    });
+  });
+
   it("scans every folder of the source", async () => {
     await withTemporaryFolder(async (root) => {
       await root.write("first/one/SKILL.md", "# One\n");
