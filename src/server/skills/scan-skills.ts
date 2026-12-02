@@ -1,7 +1,8 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { isMissingPath } from "./file-errors.ts";
 import { parseSkillFile } from "./parse-skill-file.ts";
+import { readSkillFile } from "./skill-file.ts";
 import type { SkillSource } from "./skill-sources.ts";
 
 export type Skill = {
@@ -15,8 +16,6 @@ export type ScannedSource = {
   readonly source: string;
   readonly skills: readonly Skill[];
 };
-
-const SKILL_FILE = "SKILL.md";
 
 export async function scanSkillSources(sources: readonly SkillSource[]): Promise<readonly ScannedSource[]> {
   return Promise.all(
@@ -67,7 +66,7 @@ async function readFolderNames(folder: string): Promise<readonly string[]> {
 
 export async function readSkill(path: string, folderName: string): Promise<Skill | undefined> {
   try {
-    const content = await readFile(join(path, SKILL_FILE), "utf8");
+    const content = await readSkillFile(path);
 
     return { ...parseSkillFile(content, folderName), path };
   } catch (error) {
