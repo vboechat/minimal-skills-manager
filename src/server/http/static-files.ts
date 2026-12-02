@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
 import { sendText } from "./send-text.ts";
@@ -23,13 +23,7 @@ export async function serveStaticFile(
     return;
   }
 
-  const content = await readFile(filePath).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === "ENOENT" || error.code === "EISDIR") {
-      return undefined;
-    }
-
-    throw error;
-  });
+  const content = await readStaticFile(root, filePath);
 
   if (content === undefined) {
     sendText(response, 404, "Not Found");
@@ -38,6 +32,34 @@ export async function serveStaticFile(
 
   response.writeHead(200, { "Content-Type": contentType, "Content-Length": content.length });
   response.end(request.method === "HEAD" ? undefined : content);
+}
+
+// resolveStaticFile only checks the path as text, so a symlink inside the web folder is followed here and refused
+// when its real path leaves the web folder.
+async function readStaticFile(root: string, filePath: string): Promise<Buffer | undefined> {
+  try {
+    const [realRoot, realFilePath] = await Promise.all([realpath(root), realpath(filePath)]);
+
+    if (!realFilePath.startsWith(realRoot + sep)) {
+      return undefined;
+    }
+
+    return await readFile(realFilePath);
+  } catch (error) {
+    if (isMissingFile(error)) {
+      return undefined;
+    }
+
+    throw error;
+  }
+}
+
+function isMissingFile(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    "code" in error &&
+    (error.code === "ENOENT" || error.code === "ENOTDIR" || error.code === "EISDIR")
+  );
 }
 
 export function resolveStaticFile(root: string, pathname: string): string | undefined {
