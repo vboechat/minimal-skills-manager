@@ -1,5 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
+import { isMissingPath } from "./file-errors.ts";
 import { parseSkillFile } from "./parse-skill-file.ts";
 import type { SkillSource } from "./skill-sources.ts";
 
@@ -64,7 +65,7 @@ async function readFolderNames(folder: string): Promise<readonly string[]> {
   }
 }
 
-async function readSkill(path: string, folderName: string): Promise<Skill | undefined> {
+export async function readSkill(path: string, folderName: string): Promise<Skill | undefined> {
   try {
     const content = await readFile(join(path, SKILL_FILE), "utf8");
 
@@ -81,8 +82,4 @@ async function readSkill(path: string, folderName: string): Promise<Skill | unde
       error: error instanceof Error ? error.message : String(error),
     };
   }
-}
-
-function isMissingPath(error: unknown): boolean {
-  return error instanceof Error && "code" in error && (error.code === "ENOENT" || error.code === "ENOTDIR");
 }
